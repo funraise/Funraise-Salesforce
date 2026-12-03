@@ -52,6 +52,7 @@ public class frSubscriptionTest {
                 
         String funraiseId = '25';
         Map<String, Object> request = getTestRequest();
+        request.put('externalSubscriptionId', 'ascenta-sub-test');
         request.put('supporterId', testSupporter.fr_ID__c);
         request.put('id', funraiseId);
 
@@ -70,8 +71,9 @@ public class frSubscriptionTest {
                                         Dedication_Type__c, Form_Name__c, Frequency__c, 
                                         Campaign_Goal__c, Imported__c, Next_Payment_Date__c, 
                                         Note__c, Operations_Tip__c, Payment_Method_Expiration_Date__c, Payment_Method_Last_Four__c, 
-                                        Payment_Method_Type__c, Status__c, Supporter__c
+                                        Payment_Method_Type__c, Status__c, Supporter__c, External_Subscription_Id__c
         FROM Subscription__c WHERE fr_ID__c = :funraiseId];
+        System.assertEquals('ascenta-sub-test', subscription.External_Subscription_Id__c);
         System.assertEquals(String.valueOf(request.get('name')), subscription.Name, 'The subscription name should be the property included in the request');
         System.assertEquals(String.valueOf(request.get('allocationName')), subscription.Allocation_Name__c, 'The property should be what was provided in the request');
         System.assertEquals(Double.valueOf(request.get('amount')), subscription.Amount__c, 'The property should be what was provided in the request');
@@ -130,6 +132,30 @@ public class frSubscriptionTest {
 
         System.assertEquals(String.valueOf(request.get('name')), gcList[0].get('Name'));
         System.assertEquals(testAccount.Id, gcList[0].get('DonorId'));
+        System.assertEquals(0, [SELECT COUNT() FROM Error__c]);
+    }
+
+    static testMethod void mapsExternalSubscriptionIdentifierToConfiguredGiftCommitmentField() {
+        if (!frUtil.hasNPCobjects()) return;
+        Account supporter = frDonorTest.getTestAccount(true);
+        Map<String, Object> request = getTestRequest();
+        request.put('externalSubscriptionId', 'ascenta-sub-test');
+        String funraiseId = '47';
+        request.put('id', funraiseId);
+        request.put('supporterId', supporter.fr_ID__c);
+        insert new frMapping__c(
+            Type__c = 'Commitment',
+            Name = 'External subscription identifier',
+            fr_Name__c = 'externalSubscriptionId',
+            sf_Name__c = 'Name',
+            Conflict_Resolution__c = frModel.MAPPING_OVERWRITE
+        );
+        frTestUtil.createTestPost(request);
+        Test.startTest();
+        frWSSubscriptionController.syncEntity();
+        Test.stopTest();
+        SObject commitment = Database.query('SELECT Name FROM GiftCommitment WHERE fr_ID__c = :funraiseId');
+        System.assertEquals('ascenta-sub-test', commitment.get('Name'));
         System.assertEquals(0, [SELECT COUNT() FROM Error__c]);
     }
 
