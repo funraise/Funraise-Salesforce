@@ -1,5 +1,21 @@
 @IsTest
 public class frSetupControllerTest {
+    @IsTest
+    static void canvassingIdentifiersAvailableForStandardMapping() {
+        Map<String, String> types = new Map<String, String>();
+        for (frField__mdt field : [SELECT DeveloperName, Type__c FROM frField__mdt
+            WHERE DeveloperName IN ('externalSupporterId', 'externalSubscriptionId_GC')]) {
+            types.put(field.DeveloperName, field.Type__c);
+        }
+        System.assertEquals('Donor', types.get('externalSupporterId'));
+        System.assertEquals('Commitment', types.get('externalSubscriptionId_GC'));
+        frSetupController controller = new frSetupController();
+        assertValuesInList(new Set<String>{'externalSupporterId'}, controller.donorFROptions);
+        if (frUtil.hasNPCobjects()) {
+            assertValuesInList(new Set<String>{'externalSubscriptionId'}, controller.giftCommitmentFROptions);
+        }
+    }
+
 	@IsTest
 	static void test_availableMappings() {
 		if (frUtil.hasNPCobjects()) return;

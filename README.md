@@ -35,3 +35,28 @@ The setup page is where the mappings can be changed.  Any changes will only appl
 
 ## How it works
 If you want to trace how the code converts a POST request from the Funraise server to, choose one of the controllers in the src/classes directory.  All of the controllers that accept a REST webservice call from the Funraise platform are titled frWS<entity>Controller.   From there you can observe how the request is deserialized and used to create concret sObjects, in some cases using customized mappings.
+
+
+## Canvassing identifier adoption
+
+The Platform publisher can supply optional `externalSupporterId` and
+`externalSubscriptionId` values. Adopt and validate this package before enabling
+that publisher for canvassing records.
+
+- Legacy Salesforce: assign the updated Funraise Permission Set to the OAuth sync
+  user, or grant equivalent read/create/edit access to
+  `Subscription__c.External_Subscription_Id__c` in the org's custom permissions.
+  Requests without the identifier retain the previous field requirements.
+- Nonprofit Cloud: configure the Donor `externalSupporterId` and Commitment
+  `externalSubscriptionId` mappings to the intended fields. This package corrects
+  Commitment permission checks to use GiftCommitment fields. The OAuth sync user
+  must have read/create access to **all configured Commitment fields**, including
+  pre-existing mappings; an inaccessible mapped field prevents the entire sync.
+  The package permission set does not grant org-specific GiftCommitment access.
+- Validate `frSetupControllerTest` and `frSubscriptionTest` with check-only runs
+  in both a legacy sandbox and a Nonprofit Cloud sandbox. A run in one org skips
+  tests for the other path. Confirm the actual AAH target and permissions before
+  end-to-end sandbox certification.
+
+Production canvassing remains disabled. Package installation, deployment,
+credential provisioning and release approval are separate operator steps.

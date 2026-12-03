@@ -54,6 +54,12 @@
     <enableSharing>true</enableSharing>
     <enableStreamingApi>true</enableStreamingApi>
     <fields>
+        <fullName>External_Subscription_Id__c</fullName>
+        <label>External Subscription Id</label>
+        <length>120</length>
+        <type>Text</type>
+    </fields>
+    <fields>
         <fullName>Allocation_Name__c</fullName>
         <deprecated>false</deprecated>
         <externalId>false</externalId>
