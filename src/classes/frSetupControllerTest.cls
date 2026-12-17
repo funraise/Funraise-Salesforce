@@ -10,9 +10,9 @@ public class frSetupControllerTest {
         System.assertEquals('Donor', types.get('externalSupporterId'));
         System.assertEquals('Commitment', types.get('externalSubscriptionId_GC'));
         frSetupController controller = new frSetupController();
-        assertValuesInList(new Set<String>{'externalSupporterId'}, controller.donorFROptions);
+        assertContainsOptionValue('externalSupporterId', controller.donorFROptions);
         if (frUtil.hasNPCobjects()) {
-            assertValuesInList(new Set<String>{'externalSubscriptionId'}, controller.giftCommitmentFROptions);
+            assertContainsOptionValue('externalSubscriptionId', controller.giftCommitmentFROptions);
         }
     }
 
@@ -238,6 +238,14 @@ public class frSetupControllerTest {
 		}
 		System.assertEquals(expectedMappingNames, actualMappingNames, 'The mappings did not match their expected values');
 	}
+
+    private static void assertContainsOptionValue(String expectedValue, List<SelectOption> options) {
+        Set<String> actualValues = new Set<String>();
+        for (SelectOption option : options) {
+            actualValues.add(option.getValue());
+        }
+        System.assert(actualValues.contains(expectedValue), 'Expected mapping option: ' + expectedValue);
+    }
 
 	private static void assertValuesInList(Set<String> expectedValues, List<SelectOption> options) {
 		Set<String> actualValues = new Set<String>();
