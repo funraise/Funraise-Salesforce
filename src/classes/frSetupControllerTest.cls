@@ -1,5 +1,21 @@
 @IsTest
 public class frSetupControllerTest {
+    @IsTest
+    static void canvassingIdentifiersAvailableForStandardMapping() {
+        Map<String, String> types = new Map<String, String>();
+        for (frField__mdt field : [SELECT DeveloperName, Type__c FROM frField__mdt
+            WHERE DeveloperName IN ('externalSupporterId', 'externalSubscriptionId_GC')]) {
+            types.put(field.DeveloperName, field.Type__c);
+        }
+        System.assertEquals('Donor', types.get('externalSupporterId'));
+        System.assertEquals('Commitment', types.get('externalSubscriptionId_GC'));
+        frSetupController controller = new frSetupController();
+        assertContainsOptionValue('externalSupporterId', controller.donorFROptions);
+        if (frUtil.hasNPCobjects()) {
+            assertContainsOptionValue('externalSubscriptionId', controller.giftCommitmentFROptions);
+        }
+    }
+
 	@IsTest
 	static void test_availableMappings() {
 		if (frUtil.hasNPCobjects()) return;
@@ -222,6 +238,14 @@ public class frSetupControllerTest {
 		}
 		System.assertEquals(expectedMappingNames, actualMappingNames, 'The mappings did not match their expected values');
 	}
+
+    private static void assertContainsOptionValue(String expectedValue, List<SelectOption> options) {
+        Set<String> actualValues = new Set<String>();
+        for (SelectOption option : options) {
+            actualValues.add(option.getValue());
+        }
+        System.assert(actualValues.contains(expectedValue), 'Expected mapping option: ' + expectedValue);
+    }
 
 	private static void assertValuesInList(Set<String> expectedValues, List<SelectOption> options) {
 		Set<String> actualValues = new Set<String>();

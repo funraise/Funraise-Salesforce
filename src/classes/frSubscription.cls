@@ -209,14 +209,14 @@ public class frSubscription extends frModel implements frSyncable {
             Map<String, Schema.SObjectField> fieldMap = Schema.getGlobalDescribe().get('giftcommitment').getDescribe().fields.getMap();
             Set<Schema.SObjectField> usedFields = new Set<Schema.SObjectField>();
             for(frMapping__c mapping : getMappings()) {
-                if(fields.containsKey(mapping.sf_Name__c)) {
-                    usedFields.add(fields.get(mapping.sf_Name__c));
+                if(fieldMap.containsKey(mapping.sf_Name__c)) {
+                    usedFields.add(fieldMap.get(mapping.sf_Name__c));
                 }
             }
             return usedFields;
         }
         else{
-            return new Set<Schema.SObjectField> {
+            Set<Schema.SObjectField> requiredFields = new Set<Schema.SObjectField> {
                     Subscription__c.Name,
                     Subscription__c.fr_ID__c,
                     Subscription__c.Status__c,
@@ -245,6 +245,10 @@ public class frSubscription extends frModel implements frSyncable {
                     Subscription__c.Imported__c,
                     Subscription__c.Campaign_Goal__c
             };
+            if (getRequestBody().get('externalSubscriptionId') != null) {
+                requiredFields.add(Subscription__c.External_Subscription_Id__c);
+            }
+            return requiredFields;
         }
     }
     
