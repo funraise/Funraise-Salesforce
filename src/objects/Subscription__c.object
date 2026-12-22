@@ -55,9 +55,14 @@
     <enableStreamingApi>true</enableStreamingApi>
     <fields>
         <fullName>External_Subscription_Id__c</fullName>
+        <deprecated>false</deprecated>
+        <externalId>true</externalId>
         <label>External Subscription Id</label>
         <length>120</length>
+        <required>false</required>
+        <trackTrending>false</trackTrending>
         <type>Text</type>
+        <unique>true</unique>
     </fields>
     <fields>
         <fullName>Allocation_Name__c</fullName>
