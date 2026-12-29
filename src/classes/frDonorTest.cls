@@ -462,15 +462,14 @@ public class frDonorTest {
         }
         createMapping('firstName', 'FirstName');
         createMapping('lastName', 'LastName');
-        createMapping('email', 'email');
-        createMapping('address1', 'MailingStreet');
-        createMapping('city', 'MailingCity');
-        createMapping('state', 'MailingState');
-        createMapping('postalCode', 'MailingPostalCode');
-        createMapping('country', 'MailingCountry');
+        createMapping('email', 'PersonEmail');
+        createMapping('address1', 'PersonMailingStreet');
+        createMapping('city', 'PersonMailingCity');
+        createMapping('state', 'PersonMailingState');
+        createMapping('postalCode', 'PersonMailingPostalCode');
+        createMapping('country', 'PersonMailingCountry');
 
         SObject existingacc = Schema.getGlobalDescribe().get('account').newSObject();
-        existingacc.put('fr_ID__c', '856');
         existingacc.put('LastName', 'test02221503');
         existingacc.put('FirstName', 'alex');
         existingacc.put('PersonMailingStreet', '1234 S Street st');
@@ -495,6 +494,7 @@ public class frDonorTest {
         String soql = 'SELECT Id FROM Account WHERE fr_Id__c = \'' + frId + '\'';
         List<Account> accs = Database.query(soql);
         System.assertEquals(1, accs.size());
+        System.assertEquals(existingacc.Id, accs[0].Id, 'Address matching should update the original Person Account');
         Integer countAfterSync = [SELECT COUNT() FROM Account];
         System.assertEquals(countBeforeSync, countAfterSync);
     }
