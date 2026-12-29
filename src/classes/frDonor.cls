@@ -147,7 +147,11 @@ public class frDonor extends frModel implements frSyncable{
                 byAddress += ' ORDER BY CreatedDate DESC LIMIT 1';
     
                 records = Database.query(byAddress);
-                supporter = applyMatch(records, frId);
+                if (isNPC) {
+                    supporter = applyAccountMatch(records, frId);
+                } else {
+                    supporter = applyMatch(records, frId);
+                }
             }
         }
     
