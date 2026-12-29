@@ -1,5 +1,16 @@
 <apex:page showHeader="true" sidebar="false" controller="frSetupController">
     <apex:pageMessages />
+    <apex:pageMessage severity="warning" strength="2" summary="Nonprofit Cloud setup needs attention"
+                      rendered="{!npcSetupIssues.size > 0}">
+        <p>Syncs can fail until these fields are configured. In Salesforce Setup, open Object Manager,
+           select the object, then open Fields &amp; Relationships. Use the exact field API names below.</p>
+        <ul style="list-style:disc; margin-left:2em">
+            <apex:repeat value="{!npcSetupIssues}" var="issue">
+                <li><apex:outputText value="{!issue}" /></li>
+            </apex:repeat>
+        </ul>
+        <p>Grant the sync user read and edit access. Save any mapping changes before reloading this page to recheck.</p>
+    </apex:pageMessage>
     <apex:form >
         <apex:pageBlock title="Instructions" rendered="{!isNonProfitOrg == false}">
             <apex:pageBlockButtons location="top">

@@ -1,6 +1,67 @@
 @IsTest
 public class frSetupControllerTest {
     @IsTest
+    static void npcSetupReportsEveryMissingFieldAndClearsAfterCorrection() {
+        String answer = Answer__c.SObjectType.getDescribe().getName();
+        String pledge = Pledge__c.SObjectType.getDescribe().getName();
+        Map<String, String> configured = new Map<String, String>{
+            'GiftTransaction.fr_ID__c' => 'Text (Unique, External ID)',
+            'GiftCommitment.fr_ID__c' => 'Text (Unique, External ID)',
+            'GiftTransaction.Funraise_GT_Pledge__c' => 'Lookup to ' + pledge,
+            pledge + '.Pledge_Gift_Transaction__c' => 'Lookup to GiftTransaction',
+            answer + '.Supporter_PA__c' => 'Lookup to Account',
+            answer + '.Gift_Transaction_Id__c' => 'Lookup to GiftTransaction'
+        };
+        Map<String, String> actual = new Map<String, String>();
+        System.assertEquals(6, frSetupController.checkNpcFields(actual).size());
+        actual.putAll(configured);
+        String missing = answer + '.Supporter_PA__c';
+        actual.remove(missing);
+        System.assertEquals(new List<String>{'Create ' + missing + ' as Lookup to Account.'},
+            frSetupController.checkNpcFields(actual));
+        actual.put(missing, frSetupController.fieldType(Answer__c.Supporter__c));
+        actual.put('GiftCommitment.fr_ID__c', frSetupController.fieldType(Account.Name));
+        List<String> issues = frSetupController.checkNpcFields(actual);
+        System.assertEquals(2, issues.size());
+        System.assert(issues.contains('Correct ' + missing + ' as Lookup to Account (found Lookup to Contact).'));
+        actual.put(missing, frSetupController.fieldType(Pledge__c.Supporter_PA__c));
+        actual.put('GiftCommitment.fr_ID__c', frSetupController.fieldType(Account.fr_ID__c));
+        System.assertEquals(0, frSetupController.checkNpcFields(actual).size());
+    }
+
+    @IsTest
+    static void npcOptionsHandleUnavailableCommitmentAndRecheck() {
+        // Stand-ins let the packaging org exercise schema discovery without NPC.
+        frSetupController controller = new frSetupController();
+        Map<String, Schema.SObjectType> objects = new Map<String, Schema.SObjectType>{
+            'GiftTransaction' => Product2.SObjectType
+        };
+        controller.loadNpcOptions(objects);
+        String issues = String.join(controller.npcSetupIssues, ' ');
+        System.assert(issues.contains('Enable GiftCommitment'));
+        System.assert(issues.contains('GiftTransaction.Funraise_GT_Pledge__c'));
+        System.assert(issues.contains('Create GiftTransaction.fr_ID__c'));
+        objects.put('GiftCommitment', Product2.SObjectType);
+        controller.loadNpcOptions(objects);
+        issues = String.join(controller.npcSetupIssues, ' ');
+        System.assert(!issues.contains('Enable GiftCommitment'));
+        System.assert(issues.contains('Create GiftCommitment.fr_ID__c'));
+        System.assert(controller.giftCommitmentSFOptions.size() > 1);
+    }
+
+    @IsTest
+    static void npcSetupUsesInstalledSchemaOnlyForNpc() {
+        frSetupController controller = new frSetupController();
+        if (!frUtil.hasNPCobjects()) {
+            System.assertEquals(0, controller.npcSetupIssues.size());
+            return;
+        }
+        Map<String, Schema.SObjectField> fields = Answer__c.SObjectType.getDescribe().fields.getMap();
+        Boolean valid = frSetupController.fieldType(fields.get('Supporter_PA__c')) == 'Lookup to Account';
+        System.assertEquals(!valid, String.join(controller.npcSetupIssues, ' ').contains('.Supporter_PA__c'));
+    }
+
+    @IsTest
     static void canvassingIdentifiersAvailableForStandardMapping() {
         Map<String, String> types = new Map<String, String>();
         for (frField__mdt field : [SELECT DeveloperName, Type__c FROM frField__mdt
