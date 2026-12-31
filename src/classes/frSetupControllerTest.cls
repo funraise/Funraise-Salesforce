@@ -1,6 +1,19 @@
 @IsTest
 public class frSetupControllerTest {
     @IsTest
+    static void emailAndSmsPreferencesAvailableForDonorMapping() {
+        frField__mdt emailOptIn = [SELECT MasterLabel, Type__c FROM frField__mdt
+            WHERE DeveloperName = 'emailOptIn'];
+        System.assertEquals('Email Opt In', emailOptIn.MasterLabel);
+        System.assertEquals('Donor', emailOptIn.Type__c);
+
+        frSetupController controller = new frSetupController();
+        assertContainsOptionValue('emailOptIn', controller.donorFROptions);
+        assertContainsOptionValue('emailOptOut', controller.donorFROptions);
+        assertContainsOptionValue('smsOptIn', controller.donorFROptions);
+    }
+
+    @IsTest
     static void canvassingIdentifiersAvailableForStandardMapping() {
         Map<String, String> types = new Map<String, String>();
         for (frField__mdt field : [SELECT DeveloperName, Type__c FROM frField__mdt

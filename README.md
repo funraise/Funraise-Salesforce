@@ -81,6 +81,25 @@ The package will let you customize how data flows from Funraise into Salesforce.
 
 The setup page is where the mappings can be changed.  Any changes will only apply to future incoming Funraise data.  
 
+### Donor communication preferences
+
+The donor mapping choices include **Email Opt In** (`emailOptIn`), **Email Opt Out**
+(`emailOptOut`) and **SMS Opt In** (`smsOptIn`). Email Opt In maps the saved Funraise
+email preference directly to your chosen positive preference field. Email Opt Out
+remains the inverse for existing mappings; keep it mapped to an opt-out field.
+Do not map both email choices to the same destination field.
+
+Using Email Opt In requires the updated Funraise publisher as well as this package.
+Older messages omit that field, so the existing mapper leaves its destination unchanged.
+No destination field or mapping is created automatically. Configure an appropriate
+Boolean target, integration-user field access, and the desired conflict resolution.
+The same donor mapping option is available for legacy Contact and Nonprofit Cloud
+Account targets; actual destination fields depend on the organization.
+
+The canvassing enrollment API remains opt-in-only: a true email/SMS input updates
+the preference; false, null or omission leaves it unchanged. Salesforce receives the
+current saved preferences through the normal sync, subject to existing mapping rules.
+
 ## How it works
 If you want to trace how the code converts a POST request from the Funraise server to, choose one of the controllers in the src/classes directory.  All of the controllers that accept a REST webservice call from the Funraise platform are titled frWS<entity>Controller.   From there you can observe how the request is deserialized and used to create concret sObjects, in some cases using customized mappings.
 
